@@ -6,18 +6,28 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
+	"time"
 
 	core_logger "github.com/GinciuuKitakaze/golang-todoapp/internal/core/logger"
 	core_pgx_pool "github.com/GinciuuKitakaze/golang-todoapp/internal/core/repository/postgres/pool/pgx"
 	core_http_middleware "github.com/GinciuuKitakaze/golang-todoapp/internal/core/transport/http/middleware"
 	core_http_server "github.com/GinciuuKitakaze/golang-todoapp/internal/core/transport/http/server"
+	tasks_postgres_repository "github.com/GinciuuKitakaze/golang-todoapp/internal/features/tasks/repository/postgres"
+	taksk_service "github.com/GinciuuKitakaze/golang-todoapp/internal/features/tasks/service"
+	tasks_transport_http "github.com/GinciuuKitakaze/golang-todoapp/internal/features/tasks/transport/http"
 	users_postgres_repository "github.com/GinciuuKitakaze/golang-todoapp/internal/features/users/repository/postgres"
 	users_service "github.com/GinciuuKitakaze/golang-todoapp/internal/features/users/service"
 	users_transport_http "github.com/GinciuuKitakaze/golang-todoapp/internal/features/users/transport/http"
 	"go.uber.org/zap"
 )
 
+var (
+	timeZone = time.UTC
+)
+
 func main() {
+	time.Local = timeZone
+
 	ctx, cancel := signal.NotifyContext(
 		context.Background(),
 		syscall.SIGINT, syscall.SIGTERM,
@@ -30,6 +40,8 @@ func main() {
 		os.Exit(1)
 	}
 	defer logger.Close()
+
+	logger.Debug("application time zone", zap.Any("zone", timeZone))
 
 	logger.Debug("initiazling postgres connection pool")
 	pool, err := core_pgx_pool.NewPool(
@@ -46,6 +58,11 @@ func main() {
 	usersService := users_service.NewUsersService(usersRepositoru)
 	usersTransportHTTP := users_transport_http.NewUsersHTTPHandler(usersService)
 
+	logger.Debug("initializing feature", zap.String("feature", "tasks"))
+	tasksRepository := tasks_postgres_repository.NewTasksRepository(pool)
+	tasksService := taksk_service.NewTasksService(tasksRepository)
+	tasksTransportHTTP := tasks_transport_http.NewTasksHTTPHandler(tasksService)
+
 	logger.Debug("initializing HTTP server")
 	httpServer := core_http_server.NewHTTPServer(
 		core_http_server.NewConfigMust(),
@@ -56,8 +73,10 @@ func main() {
 		core_http_middleware.Panic(),
 	)
 	usersRoutes := usersTransportHTTP.Routes()
+	tasksRoutes := tasksTransportHTTP.Routes()
 	apiVersionRouterV1 := core_http_server.NewApiVersionRouter(core_http_server.ApiVersion1)
 	apiVersionRouterV1.RegisterRoutes(usersRoutes...)
+	apiVersionRouterV1.RegisterRoutes(tasksRoutes...)
 
 	/*
 		Example of usage apiVersionRouterV2 with separate Middlwares
