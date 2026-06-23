@@ -13,6 +13,9 @@ import (
 	core_pgx_pool "github.com/GinciuuKitakaze/golang-todoapp/internal/core/repository/postgres/pool/pgx"
 	core_http_middleware "github.com/GinciuuKitakaze/golang-todoapp/internal/core/transport/http/middleware"
 	core_http_server "github.com/GinciuuKitakaze/golang-todoapp/internal/core/transport/http/server"
+	statistics_postgres_repository "github.com/GinciuuKitakaze/golang-todoapp/internal/features/statistics/repository/postgres"
+	statistics_service "github.com/GinciuuKitakaze/golang-todoapp/internal/features/statistics/service"
+	statistics_transport_http "github.com/GinciuuKitakaze/golang-todoapp/internal/features/statistics/transport/http"
 	tasks_postgres_repository "github.com/GinciuuKitakaze/golang-todoapp/internal/features/tasks/repository/postgres"
 	taksk_service "github.com/GinciuuKitakaze/golang-todoapp/internal/features/tasks/service"
 	tasks_transport_http "github.com/GinciuuKitakaze/golang-todoapp/internal/features/tasks/transport/http"
@@ -61,6 +64,11 @@ func main() {
 	tasksService := taksk_service.NewTasksService(tasksRepository)
 	tasksTransportHTTP := tasks_transport_http.NewTasksHTTPHandler(tasksService)
 
+	logger.Debug("initializing feature", zap.String("feature", "statistics"))
+	statisticsRepository := statistics_postgres_repository.NewStatisticsRepository(pool)
+	statisticsService := statistics_service.NewStatisticsService(statisticsRepository)
+	statisticsTransportHTTP := statistics_transport_http.NewStatisticsHTTPHandler(statisticsService)
+
 	logger.Debug("initializing HTTP server")
 	httpServer := core_http_server.NewHTTPServer(
 		core_http_server.NewConfigMust(),
@@ -72,9 +80,11 @@ func main() {
 	)
 	usersRoutes := usersTransportHTTP.Routes()
 	tasksRoutes := tasksTransportHTTP.Routes()
+	statisticsRoutes := statisticsTransportHTTP.Routes()
 	apiVersionRouterV1 := core_http_server.NewApiVersionRouter(core_http_server.ApiVersion1)
 	apiVersionRouterV1.RegisterRoutes(usersRoutes...)
 	apiVersionRouterV1.RegisterRoutes(tasksRoutes...)
+	apiVersionRouterV1.RegisterRoutes(statisticsRoutes...)
 
 	/*
 		Example of usage apiVersionRouterV2 with separate Middlwares
