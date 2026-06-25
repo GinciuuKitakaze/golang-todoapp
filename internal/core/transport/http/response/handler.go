@@ -37,7 +37,7 @@ func (h *HTTPResponseHandler) JSONResponse(
 	}
 }
 
-func (h *HTTPResponseHandler) NoContentRespons() {
+func (h *HTTPResponseHandler) NoContentResponse() {
 	h.rw.WriteHeader(http.StatusNoContent)
 }
 
@@ -87,9 +87,9 @@ func (h *HTTPResponseHandler) errorResponse(
 	err error,
 	msg string,
 ) {
-	response := map[string]string{
-		"message": msg,
-		"error":   err.Error(),
+	response := ErroResponse{
+		Error:   err.Error(),
+		Message: msg,
 	}
 
 	h.JSONResponse(

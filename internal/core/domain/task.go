@@ -20,7 +20,7 @@ type Task struct {
 	AuthorUserId int
 }
 
-func NewTaks(
+func NewTask(
 	id int,
 	version int,
 	title string,
@@ -42,12 +42,12 @@ func NewTaks(
 	}
 }
 
-func NewTaskUnitialized(
+func NewTaskUninitialized(
 	title string,
 	description *string,
 	authorUserId int,
 ) Task {
-	return NewTaks(
+	return NewTask(
 		UninitializedID,
 		UninitializedVersion,
 		title,
