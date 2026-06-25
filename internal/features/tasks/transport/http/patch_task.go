@@ -12,9 +12,9 @@ import (
 )
 
 type PatchTaskRequest struct {
-	Title       core_http_types.Nullable[string] `json:"title"`
-	Description core_http_types.Nullable[string] `json:"description"`
-	Completed   core_http_types.Nullable[bool]   `json:"completed"`
+	Title       core_http_types.Nullable[string] `json:"title"       swaggertype:"string" example:"Погулять с собакой"`
+	Description core_http_types.Nullable[string] `json:"description" swaggertype:"string" example:"null"`
+	Completed   core_http_types.Nullable[bool]   `json:"completed"   swaggertype:"boolean"`
 }
 
 func (r *PatchTaskRequest) Validate() error {
@@ -49,14 +49,33 @@ func (r *PatchTaskRequest) Validate() error {
 
 type PatchTaskResponse TaskDTOResponse
 
+// PatchTask    godoc
+// @Summary     Обновить задачу
+// @Description Обновляет информацию об уже существующей в системе задаче
+// @Description ### Логика обновления полей (Three-state logic):
+// @Description 1. **Поле не передано**: `description` игнорируется, значение в БД не меняется
+// @Description 2. **Явно передано значение**: `"description": "Утром в 06:30 выйти на прогулку с Бобиком"` - устанавливается новое описание для задачи
+// @Description 3. **Явно передан null**: `"description": null` - очищает поле в БД (set to NULL)
+// @Description Ограничения: `title` и "completed" не могут быть выставлены как null
+// @Tags        tasks
+// @Accept      json
+// @Produce     json
+// @Param       id path int true "ID изменяемой задачи"
+// @Param       request body PatchTaskRequest true "PatchTask тело запроса"
+// @Success     200     {object} PatchTaskResponse "Успешно изменённая задача"
+// @Failure     400     {object} core_http_response.ErroResponse "Bad request"
+// @Failure     404     {object} core_http_response.ErroResponse "Task not found"
+// @Failure     409     {object} core_http_response.ErroResponse "Conflict"
+// @Failure     500     {object} core_http_response.ErroResponse "Internal server error"
+// @Router      /tasks/{id} [patch]
 func (h *TasksHTTPHandler) PatchTask(rw http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	log := core_logger.FromContext(ctx)
-	responseHanlder := core_http_response.NewHTTPResponseHandler(log, rw)
+	responseHandler := core_http_response.NewHTTPResponseHandler(log, rw)
 
 	taskID, err := core_http_request.GetIntPathValue(r, "id")
 	if err != nil {
-		responseHanlder.ErrorResponse(
+		responseHandler.ErrorResponse(
 			err,
 			"failed to get taskID path value",
 		)
@@ -66,7 +85,7 @@ func (h *TasksHTTPHandler) PatchTask(rw http.ResponseWriter, r *http.Request) {
 
 	var request PatchTaskRequest
 	if err := core_http_request.DecodeAndValidateRequest(r, &request); err != nil {
-		responseHanlder.ErrorResponse(
+		responseHandler.ErrorResponse(
 			err,
 			"failed to decode and validate HTTP request",
 		)
@@ -78,7 +97,7 @@ func (h *TasksHTTPHandler) PatchTask(rw http.ResponseWriter, r *http.Request) {
 
 	taskDomain, err := h.taskService.PatchTask(ctx, taskID, taskPatch)
 	if err != nil {
-		responseHanlder.ErrorResponse(
+		responseHandler.ErrorResponse(
 			err,
 			"failed to patch task",
 		)
@@ -88,7 +107,7 @@ func (h *TasksHTTPHandler) PatchTask(rw http.ResponseWriter, r *http.Request) {
 
 	response := PatchTaskResponse(taskDTOFromDomain(taskDomain))
 
-	responseHanlder.JSONResponse(response, http.StatusOK)
+	responseHandler.JSONResponse(response, http.StatusOK)
 }
 
 func taskPatchFromRequest(request PatchTaskRequest) domain.TaskPatch {

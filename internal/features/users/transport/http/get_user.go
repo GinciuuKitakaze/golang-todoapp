@@ -10,6 +10,17 @@ import (
 
 type GetUserResponse UserDTOResponse
 
+// GetUser      godoc
+// @Summary     Получение пользователя
+// @Description Получение конкретного пользователя по его ID
+// @Tags        users
+// @Produce     json
+// @Param       id path int true "ID получаемого пользователя"
+// @Success     200     {object} GetUserResponse "Пользователь успешно найден"
+// @Failure     400     {object} core_http_response.ErroResponse "Bad request"
+// @Failure     404     {object} core_http_response.ErroResponse "User not found"
+// @Failure     500     {object} core_http_response.ErroResponse "Internal server error"
+// @Router      /users/{id} [get]
 func (h *UsersHTTPHandler) GetUser(rw http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	log := core_logger.FromContext(ctx)
@@ -21,6 +32,8 @@ func (h *UsersHTTPHandler) GetUser(rw http.ResponseWriter, r *http.Request) {
 			err,
 			"failed to get userID path values",
 		)
+
+		return
 	}
 
 	user, err := h.userService.GetUser(ctx, userID)

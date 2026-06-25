@@ -18,7 +18,7 @@ type TaskModel struct {
 }
 
 func taskDomainFromModel(taskModel TaskModel) domain.Task {
-	return domain.NewTaks(
+	return domain.NewTask(
 		taskModel.ID,
 		taskModel.Version,
 		taskModel.Title,
