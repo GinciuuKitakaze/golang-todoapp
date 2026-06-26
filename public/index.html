@@ -1943,7 +1943,9 @@ async function submitTask() {
     } else {
         const authorId = document.getElementById('task-author-id').value.trim();
         if (!authorId) { toast('Author User ID is required', 'error'); return; }
-        const body = { title, author_user_id: authorId };
+        const authorIdNum = parseInt(authorId, 10);
+        if (isNaN(authorIdNum)) { toast('Некорректный ID автора', 'error'); return; }
+        const body = { title, author_user_id: authorIdNum };
         if (desc) body.description = desc;
         try {
             await api('/tasks', { method:'POST', body: JSON.stringify(body) });
