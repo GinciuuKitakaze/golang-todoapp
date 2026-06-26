@@ -22,6 +22,9 @@ import (
 	users_postgres_repository "github.com/GinciuuKitakaze/golang-todoapp/internal/features/users/repository/postgres"
 	users_service "github.com/GinciuuKitakaze/golang-todoapp/internal/features/users/service"
 	users_transport_http "github.com/GinciuuKitakaze/golang-todoapp/internal/features/users/transport/http"
+	web_fs_repository "github.com/GinciuuKitakaze/golang-todoapp/internal/features/web/repository/file_system"
+	web_service "github.com/GinciuuKitakaze/golang-todoapp/internal/features/web/service"
+	web_transport_http "github.com/GinciuuKitakaze/golang-todoapp/internal/features/web/transport/http"
 	"go.uber.org/zap"
 
 	_ "github.com/GinciuuKitakaze/golang-todoapp/docs"
@@ -76,6 +79,11 @@ func main() {
 	statisticsService := statistics_service.NewStatisticsService(statisticsRepository)
 	statisticsTransportHTTP := statistics_transport_http.NewStatisticsHTTPHandler(statisticsService)
 
+	logger.Debug("initializing feature", zap.String("feature", "web"))
+	webRepository := web_fs_repository.NewWebRepository()
+	webSevice := web_service.NewWebService(webRepository)
+	webTransportHttp := web_transport_http.NewWebHTTPHandler(webSevice)
+
 	logger.Debug("initializing HTTP server")
 	httpServer := core_http_server.NewHTTPServer(
 		core_http_server.NewConfigMust(),
@@ -89,6 +97,7 @@ func main() {
 	usersRoutes := usersTransportHTTP.Routes()
 	tasksRoutes := tasksTransportHTTP.Routes()
 	statisticsRoutes := statisticsTransportHTTP.Routes()
+
 	apiVersionRouterV1 := core_http_server.NewApiVersionRouter(core_http_server.ApiVersion1)
 	apiVersionRouterV1.RegisterRoutes(usersRoutes...)
 	apiVersionRouterV1.RegisterRoutes(tasksRoutes...)
@@ -108,6 +117,7 @@ func main() {
 		apiVersionRouterV1,
 		//		apiVersionRouterV2,
 	)
+	httpServer.RegisterRoutes(webTransportHttp.Routes()...)
 	httpServer.RegisterSwagger()
 
 	if err := httpServer.Run(ctx); err != nil {
