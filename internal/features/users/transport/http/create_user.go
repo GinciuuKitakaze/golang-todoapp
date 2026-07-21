@@ -12,6 +12,7 @@ import (
 type CreateUserRequest struct {
 	FullName    string  `json:"full_name" validate:"required,min=3,max=100"                  example:"Ivan Ivanov"`
 	PhoneNumber *string `json:"phone_number" validate:"omitempty,min=10,max=15,startswith=+" example:"+79998887766"`
+	Password    string  `json:"password" validate:"required,min=10,max=64"                   example:"Qwertyuiop"`
 }
 
 type CreateUserResponse UserDTOResponse
@@ -43,7 +44,7 @@ func (h *UsersHTTPHandler) CreateUser(rw http.ResponseWriter, r *http.Request) {
 
 	userDomain := domainFromDTO(request)
 
-	userDomain, err := h.userService.CreateUser(ctx, userDomain)
+	userDomain, err := h.userService.CreateUser(ctx, userDomain, request.Password)
 	if err != nil {
 		responseHandler.ErrorResponse(err, "failed to create user")
 
@@ -56,5 +57,5 @@ func (h *UsersHTTPHandler) CreateUser(rw http.ResponseWriter, r *http.Request) {
 }
 
 func domainFromDTO(dto CreateUserRequest) domain.User {
-	return domain.NewUserUnitialized(dto.FullName, dto.PhoneNumber)
+	return domain.NewUserUnitialized(dto.FullName, dto.PhoneNumber, "")
 }

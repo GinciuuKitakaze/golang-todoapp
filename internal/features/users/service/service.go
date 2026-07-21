@@ -4,10 +4,12 @@ import (
 	"context"
 
 	"github.com/GinciuuKitakaze/golang-todoapp/internal/core/domain"
+	core_hashing "github.com/GinciuuKitakaze/golang-todoapp/internal/core/hashing"
 )
 
 type UserService struct {
 	usersRepository UsersRepository
+	hasher          core_hashing.Hasher
 }
 
 type UsersRepository interface {
@@ -41,8 +43,10 @@ type UsersRepository interface {
 
 func NewUsersService(
 	usersRepository UsersRepository,
+	hasher core_hashing.Hasher,
 ) *UserService {
 	return &UserService{
 		usersRepository: usersRepository,
+		hasher:          hasher,
 	}
 }

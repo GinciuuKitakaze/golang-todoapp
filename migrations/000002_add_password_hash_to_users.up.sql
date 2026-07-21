@@ -1,0 +1,1 @@
+ALTER TABLE todoapp.users ADD password_hash VARCHAR(255) NOT NULL; 

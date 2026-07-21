@@ -9,6 +9,7 @@ import (
 	"time"
 
 	core_config "github.com/GinciuuKitakaze/golang-todoapp/internal/core/config"
+	core_hashing "github.com/GinciuuKitakaze/golang-todoapp/internal/core/hashing"
 	core_logger "github.com/GinciuuKitakaze/golang-todoapp/internal/core/logger"
 	core_pgx_pool "github.com/GinciuuKitakaze/golang-todoapp/internal/core/repository/postgres/pool/pgx"
 	core_http_middleware "github.com/GinciuuKitakaze/golang-todoapp/internal/core/transport/http/middleware"
@@ -64,9 +65,12 @@ func main() {
 	}
 	defer pool.Close()
 
+	logger.Debug("initiazling hasher")
+	Bcrypt := core_hashing.NewBcrypt()
+
 	logger.Debug("initializing feature", zap.String("feature", "users"))
 	usersRepositoru := users_postgres_repository.NewUsersRepository(pool)
-	usersService := users_service.NewUsersService(usersRepositoru)
+	usersService := users_service.NewUsersService(usersRepositoru, Bcrypt)
 	usersTransportHTTP := users_transport_http.NewUsersHTTPHandler(usersService)
 
 	logger.Debug("initializing feature", zap.String("feature", "tasks"))

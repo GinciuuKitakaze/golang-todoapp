@@ -15,11 +15,11 @@ func (r *UsersRepository) CreateUser(
 	defer cancel()
 
 	query := `
-	INSERT INTO todoapp.users (full_name, phone_number)
-	VALUES ($1, $2)
-	RETURNING id, version, full_name, phone_number;`
+	INSERT INTO todoapp.users (full_name, phone_number, password_hash)
+	VALUES ($1, $2, $3)
+	RETURNING id, version, full_name, phone_number, password_hash;`
 
-	row := r.pool.QueryRow(ctx, query, user.FullName, user.PhoneNumber)
+	row := r.pool.QueryRow(ctx, query, user.FullName, user.PhoneNumber, user.Password_hash)
 
 	var userModel UserModel
 	err := row.Scan(
@@ -27,6 +27,7 @@ func (r *UsersRepository) CreateUser(
 		&userModel.Version,
 		&userModel.FullName,
 		&userModel.PhoneNumber,
+		&userModel.Password_hash,
 	)
 	if err != nil {
 		return domain.User{}, fmt.Errorf("scan error: %w", err)
@@ -37,6 +38,7 @@ func (r *UsersRepository) CreateUser(
 		userModel.Version,
 		userModel.FullName,
 		userModel.PhoneNumber,
+		userModel.Password_hash,
 	)
 
 	return userDomain, nil

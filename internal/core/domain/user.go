@@ -11,8 +11,9 @@ type User struct {
 	ID      int
 	Version int
 
-	FullName    string
-	PhoneNumber *string
+	FullName      string
+	PhoneNumber   *string
+	Password_hash string
 }
 
 func NewUser(
@@ -20,6 +21,7 @@ func NewUser(
 	version int,
 	fullName string,
 	phoneNumber *string,
+	password_hash string,
 ) User {
 	return User{
 		ID:          id,
@@ -32,12 +34,14 @@ func NewUser(
 func NewUserUnitialized(
 	fullName string,
 	phoneNumber *string,
+	password_hash string,
 ) User {
 	return NewUser(
 		UninitializedID,
 		UninitializedVersion,
 		fullName,
 		phoneNumber,
+		password_hash,
 	)
 }
 

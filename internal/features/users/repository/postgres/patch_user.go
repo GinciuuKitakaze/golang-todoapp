@@ -29,7 +29,8 @@ func (r *UsersRepository) PatchUser(
 		id,
 		version,
 		full_name,
-		phone_number;
+		phone_number,
+		password_hash;
 	`
 
 	row := r.pool.QueryRow(
@@ -47,6 +48,7 @@ func (r *UsersRepository) PatchUser(
 		&userModel.Version,
 		&userModel.FullName,
 		&userModel.PhoneNumber,
+		&userModel.Password_hash,
 	)
 	if err != nil {
 		if errors.Is(err, core_postgres_pool.ErrNoRows) {
@@ -65,6 +67,7 @@ func (r *UsersRepository) PatchUser(
 		userModel.Version,
 		userModel.FullName,
 		userModel.PhoneNumber,
+		userModel.Password_hash,
 	)
 
 	return userDomain, nil

@@ -16,6 +16,7 @@ type UserService interface {
 	CreateUser(
 		ctx context.Context,
 		user domain.User,
+		password string,
 	) (domain.User, error)
 
 	GetUsers(
