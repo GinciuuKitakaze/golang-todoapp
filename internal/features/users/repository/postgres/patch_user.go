@@ -23,7 +23,8 @@ func (r *UsersRepository) PatchUser(
 	SET
 		full_name=$1,
 		phone_number=$2,
-		version=version+1
+		version=version+1,
+		password_hash = $5
 	WHERE id=$3 AND version=$4
 	RETURNING
 		id,
@@ -40,6 +41,7 @@ func (r *UsersRepository) PatchUser(
 		user.PhoneNumber,
 		id,
 		user.Version,
+		user.Password_hash,
 	)
 
 	var userModel UserModel

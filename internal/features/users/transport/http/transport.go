@@ -39,6 +39,7 @@ type UserService interface {
 		ctx context.Context,
 		id int,
 		patch domain.UserPatch,
+		password *string,
 	) (domain.User, error)
 }
 

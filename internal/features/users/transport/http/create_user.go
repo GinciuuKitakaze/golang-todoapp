@@ -12,7 +12,7 @@ import (
 type CreateUserRequest struct {
 	FullName    string  `json:"full_name" validate:"required,min=3,max=100"                  example:"Ivan Ivanov"`
 	PhoneNumber *string `json:"phone_number" validate:"omitempty,min=10,max=15,startswith=+" example:"+79998887766"`
-	Password    string  `json:"password" validate:"required,min=10,max=64"                   example:"Qwertyuiop"`
+	Password    string  `json:"password" validate:"required,min=10,max=64"                   example:"Qwe@rty1uiop"`
 }
 
 type CreateUserResponse UserDTOResponse
