@@ -24,10 +24,11 @@ func NewUser(
 	password_hash string,
 ) User {
 	return User{
-		ID:          id,
-		Version:     version,
-		FullName:    fullName,
-		PhoneNumber: phoneNumber,
+		ID:            id,
+		Version:       version,
+		FullName:      fullName,
+		PhoneNumber:   phoneNumber,
+		Password_hash: password_hash,
 	}
 }
 

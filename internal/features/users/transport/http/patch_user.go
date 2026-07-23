@@ -44,7 +44,7 @@ func (r *PatchUserRequest) Validate() error {
 	}
 
 	if r.Password.Set {
-		if r.Password.Value != nil {
+		if r.Password.Value == nil {
 			return fmt.Errorf("`Password` can`t be NULL")
 		}
 		passwordLen := len([]rune(*r.Password.Value))
