@@ -8,6 +8,7 @@ type UserModel struct {
 	FullName      string
 	PhoneNumber   *string
 	Password_hash string
+	Email         string
 }
 
 func userDomainsFromModels(users []UserModel) []domain.User {
@@ -20,6 +21,7 @@ func userDomainsFromModels(users []UserModel) []domain.User {
 			user.FullName,
 			user.PhoneNumber,
 			user.Password_hash,
+			user.Email,
 		)
 	}
 

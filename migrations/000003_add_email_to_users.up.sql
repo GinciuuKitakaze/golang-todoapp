@@ -1,0 +1,1 @@
+ALTER TABLE todoapp.users ADD email VARCHAR(255) UNIQUE NOT NULL

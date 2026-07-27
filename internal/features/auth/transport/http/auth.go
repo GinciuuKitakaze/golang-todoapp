@@ -10,8 +10,8 @@ import (
 )
 
 type LoginRequest struct {
-	FullName string `json:"full_name" validate:"required,min=3,max=100"                  example:"Ivan Ivanov"`
-	Password string `json:"password" validate:"required,min=10,max=64"                   example:"Qwe@rty1uiop"`
+	Email    string `json:"email" validate:"required,min=3,max=100"  example:"vladislav@google.com"`
+	Password string `json:"password" validate:"required,min=10,max=64" example:"Qwe@rty1uiop"`
 }
 
 type LoginDTOResponse struct {
@@ -52,5 +52,5 @@ func (h *AuthHTTPHandler) Login(rw http.ResponseWriter, r *http.Request) {
 }
 
 func serviceFromDTO(dto LoginRequest) auth_service.LoginInput {
-	return auth_service.NewLoginInput(dto.FullName, dto.Password)
+	return auth_service.NewLoginInput(dto.Email, dto.Password)
 }

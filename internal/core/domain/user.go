@@ -14,6 +14,7 @@ type User struct {
 	FullName      string
 	PhoneNumber   *string
 	Password_hash string
+	Email         string
 }
 
 func NewUser(
@@ -22,6 +23,7 @@ func NewUser(
 	fullName string,
 	phoneNumber *string,
 	password_hash string,
+	email string,
 ) User {
 	return User{
 		ID:            id,
@@ -29,6 +31,7 @@ func NewUser(
 		FullName:      fullName,
 		PhoneNumber:   phoneNumber,
 		Password_hash: password_hash,
+		Email:         email,
 	}
 }
 
@@ -36,6 +39,7 @@ func NewUserUnitialized(
 	fullName string,
 	phoneNumber *string,
 	password_hash string,
+	email string,
 ) User {
 	return NewUser(
 		UninitializedID,
@@ -43,6 +47,7 @@ func NewUserUnitialized(
 		fullName,
 		phoneNumber,
 		password_hash,
+		email,
 	)
 }
 
@@ -76,21 +81,37 @@ func (u *User) Validate() error {
 		}
 	}
 
+	if u.Email == "" {
+		return fmt.Errorf("email is required: %w", core_errors.ErrInvalidArgument)
+	}
+
+	emailRegex := regexp.MustCompile(`^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$`)
+	if !emailRegex.MatchString(u.Email) {
+		return fmt.Errorf("invalid email format: %w", core_errors.ErrInvalidArgument)
+	}
+
+	if len(u.Email) > 255 {
+		return fmt.Errorf("email too long (max 255): %w", core_errors.ErrInvalidArgument)
+	}
+
 	return nil
 }
 
 type UserPatch struct {
 	FullName    Nyllable[string]
 	PhoneNumber Nyllable[string]
+	Email       Nyllable[string]
 }
 
 func NewUserPatch(
 	fullName Nyllable[string],
 	phoneNumber Nyllable[string],
+	email Nyllable[string],
 ) UserPatch {
 	return UserPatch{
 		FullName:    fullName,
 		PhoneNumber: phoneNumber,
+		Email:       email,
 	}
 }
 
@@ -98,6 +119,13 @@ func (p *UserPatch) Validate() error {
 	if p.FullName.Set && p.FullName.Value == nil {
 		return fmt.Errorf(
 			"`FullName` can`t be patched to NULL: %w",
+			core_errors.ErrInvalidArgument,
+		)
+	}
+
+	if p.Email.Set && p.Email.Value == nil {
+		return fmt.Errorf(
+			"`Email` can`t be patched to NULL: %w",
 			core_errors.ErrInvalidArgument,
 		)
 	}
@@ -118,6 +146,10 @@ func (u *User) ApplyPatch(patch UserPatch) error {
 
 	if patch.PhoneNumber.Set {
 		tmp.PhoneNumber = patch.PhoneNumber.Value
+	}
+
+	if patch.Email.Set {
+		tmp.Email = *patch.Email.Value
 	}
 
 	if err := tmp.Validate(); err != nil {

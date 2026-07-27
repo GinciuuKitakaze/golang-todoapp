@@ -18,7 +18,7 @@ func (r *UsersRepository) GetUser(
 	defer cancel()
 
 	query := `
-	SELECT id, version, full_name, phone_number, password_hash
+	SELECT id, version, full_name, phone_number, password_hash, email
 	FROM todoapp.users
 	WHERE id=$1;
 	`
@@ -33,6 +33,7 @@ func (r *UsersRepository) GetUser(
 		&userModel.FullName,
 		&userModel.PhoneNumber,
 		&userModel.Password_hash,
+		&userModel.Email,
 	)
 	if err != nil {
 		if errors.Is(err, core_postgres_pool.ErrNoRows) {
@@ -52,6 +53,7 @@ func (r *UsersRepository) GetUser(
 		userModel.FullName,
 		userModel.PhoneNumber,
 		userModel.Password_hash,
+		userModel.Email,
 	)
 
 	return userDomain, nil

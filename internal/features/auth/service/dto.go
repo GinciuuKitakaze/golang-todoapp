@@ -1,16 +1,16 @@
 package auth_service
 
 type LoginInput struct {
-	FullName string
+	Email    string
 	Password string
 }
 
 func NewLoginInput(
-	fullname string,
+	email string,
 	password string,
 ) LoginInput {
 	return LoginInput{
-		FullName: fullname,
+		Email:    email,
 		Password: password,
 	}
 }

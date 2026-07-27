@@ -10,10 +10,14 @@ import (
 
 	core_config "github.com/GinciuuKitakaze/golang-todoapp/internal/core/config"
 	core_hashing "github.com/GinciuuKitakaze/golang-todoapp/internal/core/hashing"
+	core_jwt "github.com/GinciuuKitakaze/golang-todoapp/internal/core/jwt"
 	core_logger "github.com/GinciuuKitakaze/golang-todoapp/internal/core/logger"
 	core_pgx_pool "github.com/GinciuuKitakaze/golang-todoapp/internal/core/repository/postgres/pool/pgx"
 	core_http_middleware "github.com/GinciuuKitakaze/golang-todoapp/internal/core/transport/http/middleware"
 	core_http_server "github.com/GinciuuKitakaze/golang-todoapp/internal/core/transport/http/server"
+	auth_postgres_repository "github.com/GinciuuKitakaze/golang-todoapp/internal/features/auth/repository/postgres"
+	auth_service "github.com/GinciuuKitakaze/golang-todoapp/internal/features/auth/service"
+	auth_transport_http "github.com/GinciuuKitakaze/golang-todoapp/internal/features/auth/transport/http"
 	statistics_postgres_repository "github.com/GinciuuKitakaze/golang-todoapp/internal/features/statistics/repository/postgres"
 	statistics_service "github.com/GinciuuKitakaze/golang-todoapp/internal/features/statistics/service"
 	statistics_transport_http "github.com/GinciuuKitakaze/golang-todoapp/internal/features/statistics/transport/http"
@@ -66,11 +70,16 @@ func main() {
 	defer pool.Close()
 
 	logger.Debug("initiazling hasher")
-	Bcrypt := core_hashing.NewBcrypt()
+	bcrypt := core_hashing.NewBcrypt()
+
+	logger.Debug("initiazling jwt manager")
+	jwtManager := core_jwt.NewJWTManager(
+		core_jwt.NewConfigMust(),
+	)
 
 	logger.Debug("initializing feature", zap.String("feature", "users"))
 	usersRepositoru := users_postgres_repository.NewUsersRepository(pool)
-	usersService := users_service.NewUsersService(usersRepositoru, Bcrypt)
+	usersService := users_service.NewUsersService(usersRepositoru, bcrypt)
 	usersTransportHTTP := users_transport_http.NewUsersHTTPHandler(usersService)
 
 	logger.Debug("initializing feature", zap.String("feature", "tasks"))
@@ -88,12 +97,18 @@ func main() {
 	webSevice := web_service.NewWebService(webRepository)
 	webTransportHttp := web_transport_http.NewWebHTTPHandler(webSevice)
 
+	logger.Debug("initializing feature", zap.String("feature", "auth"))
+	authRepositoru := auth_postgres_repository.NewAuthRepository(pool)
+	authService := auth_service.NewAuthService(authRepositoru, bcrypt, jwtManager)
+	authTransportHttp := auth_transport_http.NewAuthHTTPHandler(authService)
+
 	logger.Debug("initializing HTTP server")
 	httpConfig := core_http_server.NewConfigMust()
 	httpServer := core_http_server.NewHTTPServer(
 		httpConfig,
 		logger,
 		core_http_middleware.CORS(httpConfig.AllowedOrigins),
+		//		core_http_middleware.JWTMiddleware(jwtManager, httpConfig.PublicRoutes),
 		core_http_middleware.RequestID(),
 		core_http_middleware.Logger(logger),
 		core_http_middleware.Trace(),
@@ -102,11 +117,13 @@ func main() {
 	usersRoutes := usersTransportHTTP.Routes()
 	tasksRoutes := tasksTransportHTTP.Routes()
 	statisticsRoutes := statisticsTransportHTTP.Routes()
+	authRoutes := authTransportHttp.Routes()
 
 	apiVersionRouterV1 := core_http_server.NewApiVersionRouter(core_http_server.ApiVersion1)
 	apiVersionRouterV1.RegisterRoutes(usersRoutes...)
 	apiVersionRouterV1.RegisterRoutes(tasksRoutes...)
 	apiVersionRouterV1.RegisterRoutes(statisticsRoutes...)
+	apiVersionRouterV1.RegisterRoutes(authRoutes...)
 
 	/*
 		Example of usage apiVersionRouterV2 with separate Middlwares

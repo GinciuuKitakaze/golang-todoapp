@@ -16,6 +16,7 @@ type PatchUserRequest struct {
 	FullName    core_http_types.Nullable[string] `json:"full_name"    swaggertype:"string" example:"Максим Максимович"`
 	PhoneNumber core_http_types.Nullable[string] `json:"phone_number" swaggertype:"string" example:"+71112223344"`
 	Password    core_http_types.Nullable[string] `json:"password"     swaggertype:"string" example:"Qwe@rty1uiop"`
+	Email       core_http_types.Nullable[string] `json:"email"        swaggertype:"string" example:"vladislav@google.com"`
 }
 
 func (r *PatchUserRequest) Validate() error {
@@ -50,6 +51,16 @@ func (r *PatchUserRequest) Validate() error {
 		passwordLen := len([]rune(*r.Password.Value))
 		if passwordLen == 0 {
 			return fmt.Errorf("`Password` cannot be empty")
+		}
+	}
+
+	if r.Email.Set {
+		if r.Email.Value == nil {
+			return fmt.Errorf("`Email` can`t be NULL")
+		}
+		emailLen := len([]rune(*r.Email.Value))
+		if emailLen == 0 {
+			return fmt.Errorf("`Email` cannot be empty")
 		}
 	}
 
@@ -139,5 +150,6 @@ func userPatchFromRequest(request PatchUserRequest) domain.UserPatch {
 	return domain.NewUserPatch(
 		request.FullName.ToDomain(),
 		request.PhoneNumber.ToDomain(),
+		request.Email.ToDomain(),
 	)
 }

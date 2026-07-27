@@ -16,7 +16,7 @@ func (r *UsersRepository) GetUsers(
 	defer cancel()
 
 	query := `
-	SELECT id, version, full_name, phone_number, password_hash
+	SELECT id, version, full_name, phone_number, password_hash, email
 	FROM todoapp.users
 	ORDER BY id ASC
 	LIMIT $1
@@ -44,6 +44,7 @@ func (r *UsersRepository) GetUsers(
 			&userModel.FullName,
 			&userModel.PhoneNumber,
 			&userModel.Password_hash,
+			&userModel.Email,
 		)
 		if err != nil {
 			return nil, fmt.Errorf("scan users: %w", err)

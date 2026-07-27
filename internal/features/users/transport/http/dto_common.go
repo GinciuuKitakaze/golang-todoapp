@@ -7,6 +7,7 @@ type UserDTOResponse struct {
 	Version     int     `json:"version"      example:"3"`
 	FullName    string  `json:"full_name"    example:"Ivan Ivanov"`
 	PhoneNumber *string `json:"phone_number" example:"+79998887766"`
+	Email       string  `json:"email"        example:"vladislav@google.com"`
 }
 
 func userDTOFromDomain(user domain.User) UserDTOResponse {
@@ -15,6 +16,7 @@ func userDTOFromDomain(user domain.User) UserDTOResponse {
 		Version:     user.Version,
 		FullName:    user.FullName,
 		PhoneNumber: user.PhoneNumber,
+		Email:       user.Email,
 	}
 }
 

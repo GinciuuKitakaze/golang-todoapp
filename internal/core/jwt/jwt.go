@@ -39,7 +39,6 @@ func (t *JWTManager) GenerateToken(userID int) (string, error) {
 	return tokenString, err
 }
 
-// Проверка и парсинг токена
 func (t *JWTManager) ParseToken(tokenString string) (int, error) {
 	// 1. Парсим токен с проверкой подписи
 	token, err := jwt.ParseWithClaims(tokenString, &jwt.MapClaims{}, func(token *jwt.Token) (interface{}, error) {
@@ -47,7 +46,6 @@ func (t *JWTManager) ParseToken(tokenString string) (int, error) {
 		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
 			return nil, errors.New("invalid signing method")
 		}
-
 		return []byte(t.config.SecretKey), nil
 	})
 	// 2. Если ошибка — возвращаем 0 и ошибку
@@ -55,12 +53,12 @@ func (t *JWTManager) ParseToken(tokenString string) (int, error) {
 		return 0, err
 	}
 	// 3. Извлекаем claims и достаём UserId
-	claims, ok := token.Claims.(jwt.MapClaims)
+	claims, ok := token.Claims.(*jwt.MapClaims)
 	if !ok {
-		return 0, errors.New("token claims are not of type *tokenClaims")
+		return 0, errors.New("invalid claims type")
 	}
 
-	userIDFloat, ok := claims["userID"].(float64)
+	userIDFloat, ok := (*claims)["userID"].(float64)
 	if !ok {
 		return 0, errors.New("userID not found or invalid type")
 	}

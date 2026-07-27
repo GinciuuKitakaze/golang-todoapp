@@ -1,0 +1,1 @@
+ALTER TABLE todoapp.users DROP COLUMN email;
