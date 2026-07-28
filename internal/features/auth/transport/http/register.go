@@ -25,6 +25,17 @@ type UserDTOResponse struct {
 	Email       string
 }
 
+// register   godoc
+// @Summary     Создать пользователя
+// @Description Создать нового пользователя в системе
+// @Tags        auth
+// @Accept      json
+// @Produce     json
+// @Param       request body CreateUserRequest true "CreateUserRequest тело запроса"
+// @Success     201     {object} UserDTOResponse "Успешно созданный пользователь"
+// @Failure     400     {object} core_http_response.ErroResponse "Bad request"
+// @Failure     500     {object} core_http_response.ErroResponse "Internal server error"
+// @Router      /register [post]
 func (h *AuthHTTPHandler) Register(w http.ResponseWriter, r *http.Request) {
 	//1. Перед всем получить логер
 	ctx := r.Context()

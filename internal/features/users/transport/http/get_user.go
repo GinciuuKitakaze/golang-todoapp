@@ -36,17 +36,5 @@ func (h *UsersHTTPHandler) GetUser(rw http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	user, err := h.userService.GetUser(ctx, userID)
-	if err != nil {
-		responseHandler.ErrorResponse(
-			err,
-			"failed to get user",
-		)
-
-		return
-	}
-
-	response := GetUserResponse(userDTOFromDomain(user))
-
-	responseHandler.JSONResponse(response, http.StatusOK)
+	h.respondWithUser(ctx, userID, rw, log, responseHandler)
 }

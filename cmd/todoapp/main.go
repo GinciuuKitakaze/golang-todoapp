@@ -108,7 +108,7 @@ func main() {
 		httpConfig,
 		logger,
 		core_http_middleware.CORS(httpConfig.AllowedOrigins),
-		//		core_http_middleware.JWTMiddleware(jwtManager, httpConfig.PublicRoutes),
+		core_http_middleware.JWTMiddleware(jwtManager, httpConfig.PublicRoutes),
 		core_http_middleware.RequestID(),
 		core_http_middleware.Logger(logger),
 		core_http_middleware.Trace(),

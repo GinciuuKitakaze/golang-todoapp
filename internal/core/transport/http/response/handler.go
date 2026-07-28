@@ -72,6 +72,10 @@ func (h *HTTPResponseHandler) ErrorResponse(err error, msg string) {
 		statusCode = http.StatusConflict
 		logFunc = h.log.Warn
 
+	case errors.Is(err, core_errors.ErrUserIDNotFound):
+		statusCode = http.StatusUnauthorized
+		logFunc = h.log.Debug
+
 	default:
 		statusCode = http.StatusInternalServerError
 		logFunc = h.log.Error

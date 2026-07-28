@@ -1,11 +1,11 @@
 package core_http_middleware
 
 import (
-	"context"
 	"net/http"
 	"strings"
 	"time"
 
+	core_context "github.com/GinciuuKitakaze/golang-todoapp/internal/core/context"
 	core_jwt "github.com/GinciuuKitakaze/golang-todoapp/internal/core/jwt"
 	core_logger "github.com/GinciuuKitakaze/golang-todoapp/internal/core/logger"
 	core_http_response "github.com/GinciuuKitakaze/golang-todoapp/internal/core/transport/http/response"
@@ -55,6 +55,15 @@ func JWTMiddleware(tokenManager core_jwt.TokenManager, publicRoutesList []string
 
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if strings.HasPrefix(r.URL.Path, "/swagger/") ||
+				r.URL.Path == "/swagger" ||
+				strings.HasPrefix(r.URL.Path, "/static/") ||
+				r.URL.Path == "/" ||
+				r.URL.Path == "/index.html" {
+				next.ServeHTTP(w, r)
+				return
+			}
+
 			key := r.Method + " " + r.URL.Path
 			if _, ok := publicRoutes[key]; ok {
 				next.ServeHTTP(w, r)
@@ -75,7 +84,7 @@ func JWTMiddleware(tokenManager core_jwt.TokenManager, publicRoutesList []string
 				return
 			}
 
-			ctx := context.WithValue(r.Context(), "userID", userID)
+			ctx := core_context.WithUserID(r.Context(), userID)
 			next.ServeHTTP(w, r.WithContext(ctx))
 		})
 	}

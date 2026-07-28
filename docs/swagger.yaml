@@ -1,5 +1,62 @@
 basePath: /api/v1
 definitions:
+  auth_transport_http.CreateUserRequest:
+    properties:
+      email:
+        maxLength: 100
+        minLength: 3
+        type: string
+      full_name:
+        maxLength: 100
+        minLength: 3
+        type: string
+      password:
+        maxLength: 64
+        minLength: 10
+        type: string
+      phone_number:
+        maxLength: 15
+        minLength: 10
+        type: string
+    required:
+    - email
+    - full_name
+    - password
+    type: object
+  auth_transport_http.LoginDTOResponse:
+    properties:
+      token:
+        type: string
+    type: object
+  auth_transport_http.LoginRequest:
+    properties:
+      email:
+        example: vladislav@google.com
+        maxLength: 100
+        minLength: 3
+        type: string
+      password:
+        example: Qwe@rty1uiop
+        maxLength: 64
+        minLength: 10
+        type: string
+    required:
+    - email
+    - password
+    type: object
+  auth_transport_http.UserDTOResponse:
+    properties:
+      email:
+        type: string
+      fullName:
+        type: string
+      id:
+        type: integer
+      phoneNumber:
+        type: string
+      version:
+        type: integer
+    type: object
   core_http_response.ErroResponse:
     properties:
       error:
@@ -160,10 +217,20 @@ definitions:
     type: object
   users_transport_http.CreateUserRequest:
     properties:
+      email:
+        example: vladislav@google.com
+        maxLength: 100
+        minLength: 3
+        type: string
       full_name:
         example: Ivan Ivanov
         maxLength: 100
         minLength: 3
+        type: string
+      password:
+        example: Qwe@rty1uiop
+        maxLength: 64
+        minLength: 10
         type: string
       phone_number:
         example: "+79998887766"
@@ -171,10 +238,15 @@ definitions:
         minLength: 10
         type: string
     required:
+    - email
     - full_name
+    - password
     type: object
   users_transport_http.CreateUserResponse:
     properties:
+      email:
+        example: vladislav@google.com
+        type: string
       full_name:
         example: Ivan Ivanov
         type: string
@@ -190,6 +262,9 @@ definitions:
     type: object
   users_transport_http.GetUserResponse:
     properties:
+      email:
+        example: vladislav@google.com
+        type: string
       full_name:
         example: Ivan Ivanov
         type: string
@@ -205,8 +280,14 @@ definitions:
     type: object
   users_transport_http.PatchUserRequest:
     properties:
+      email:
+        example: vladislav@google.com
+        type: string
       full_name:
         example: Максим Максимович
+        type: string
+      password:
+        example: Qwe@rty1uiop
         type: string
       phone_number:
         example: "+71112223344"
@@ -214,6 +295,9 @@ definitions:
     type: object
   users_transport_http.PatchUserResponse:
     properties:
+      email:
+        example: vladislav@google.com
+        type: string
       full_name:
         example: Ivan Ivanov
         type: string
@@ -229,6 +313,9 @@ definitions:
     type: object
   users_transport_http.UserDTOResponse:
     properties:
+      email:
+        example: vladislav@google.com
+        type: string
       full_name:
         example: Ivan Ivanov
         type: string
@@ -249,6 +336,66 @@ info:
   title: Golang Todo API
   version: "1.0"
 paths:
+  /login:
+    post:
+      consumes:
+      - application/json
+      description: Получить новый токен пользователя в системе
+      parameters:
+      - description: LoginRequest тело запроса
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/auth_transport_http.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Токен пользователя
+          schema:
+            $ref: '#/definitions/auth_transport_http.LoginDTOResponse'
+        "400":
+          description: Bad request
+          schema:
+            $ref: '#/definitions/core_http_response.ErroResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/core_http_response.ErroResponse'
+      summary: Получить токен пользователя
+      tags:
+      - auth
+  /register:
+    post:
+      consumes:
+      - application/json
+      description: Создать нового пользователя в системе
+      parameters:
+      - description: CreateUserRequest тело запроса
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/auth_transport_http.CreateUserRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Успешно созданный пользователь
+          schema:
+            $ref: '#/definitions/auth_transport_http.UserDTOResponse'
+        "400":
+          description: Bad request
+          schema:
+            $ref: '#/definitions/core_http_response.ErroResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/core_http_response.ErroResponse'
+      summary: Создать пользователя
+      tags:
+      - auth
   /statistics:
     get:
       description: Получение статистики по задачам с опциональной фильтрацией по user_id
@@ -625,6 +772,32 @@ paths:
           schema:
             $ref: '#/definitions/core_http_response.ErroResponse'
       summary: Изменение пользователя
+      tags:
+      - users
+  /users/me:
+    get:
+      description: Возвращает данные пользователя, чей токен был передан в заголовке
+        Authorization
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Данные текущего пользователя
+          schema:
+            $ref: '#/definitions/users_transport_http.GetUserResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/core_http_response.ErroResponse'
+        "404":
+          description: User not found
+          schema:
+            $ref: '#/definitions/core_http_response.ErroResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/core_http_response.ErroResponse'
+      summary: Получить информацию о текущем пользователе
       tags:
       - users
 swagger: "2.0"

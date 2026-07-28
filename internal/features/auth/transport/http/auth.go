@@ -26,6 +26,17 @@ func loginDTOFromService(
 	}
 }
 
+// login   godoc
+// @Summary     Получить токен пользователя
+// @Description Получить новый токен пользователя в системе
+// @Tags        auth
+// @Accept      json
+// @Produce     json
+// @Param       request body LoginRequest true "LoginRequest тело запроса"
+// @Success     200     {object} LoginDTOResponse "Токен пользователя"
+// @Failure     400     {object} core_http_response.ErroResponse "Bad request"
+// @Failure     500     {object} core_http_response.ErroResponse "Internal server error"
+// @Router      /login [post]
 func (h *AuthHTTPHandler) Login(rw http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	log := core_logger.FromContext(ctx)
