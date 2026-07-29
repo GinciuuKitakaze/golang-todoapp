@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"net/http"
 
+	core_context "github.com/GinciuuKitakaze/golang-todoapp/internal/core/context"
+	core_errors "github.com/GinciuuKitakaze/golang-todoapp/internal/core/errors"
 	core_logger "github.com/GinciuuKitakaze/golang-todoapp/internal/core/logger"
 	core_http_request "github.com/GinciuuKitakaze/golang-todoapp/internal/core/transport/http/request"
 	core_http_response "github.com/GinciuuKitakaze/golang-todoapp/internal/core/transport/http/response"
@@ -27,8 +29,13 @@ func (h *TasksHTTPHandler) GetTasks(rw http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	log := core_logger.FromContext(ctx)
 	responseHandler := core_http_response.NewHTTPResponseHandler(log, rw)
+	authorUserID, ok := core_context.UserIDFromContext(ctx)
+	if !ok {
+		responseHandler.ErrorResponse(core_errors.ErrUserIDNotFound, "user ID missing in request context")
+		return
+	}
 
-	userID, limit, offset, err := getUserIDLimitOffsetQueryParams(r)
+	limit, offset, err := getLimitOffsetQueryParams(r)
 	if err != nil {
 		responseHandler.ErrorResponse(
 			err,
@@ -38,7 +45,7 @@ func (h *TasksHTTPHandler) GetTasks(rw http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	tasksDomains, err := h.taskService.GetTasks(ctx, userID, limit, offset)
+	tasksDomains, err := h.taskService.GetTasks(ctx, authorUserID, limit, offset)
 	if err != nil {
 		responseHandler.ErrorResponse(
 			err,
@@ -54,27 +61,27 @@ func (h *TasksHTTPHandler) GetTasks(rw http.ResponseWriter, r *http.Request) {
 
 }
 
-func getUserIDLimitOffsetQueryParams(r *http.Request) (*int, *int, *int, error) {
+func getLimitOffsetQueryParams(r *http.Request) (*int, *int, error) {
 	const (
 		userIDQueryParamKey = "user_id"
 		limitQueryParamKey  = "limit"
 		offsetQueryParamKey = "offset"
 	)
 
-	userID, err := core_http_request.GetIntQueryParam(r, userIDQueryParamKey)
-	if err != nil {
-		return nil, nil, nil, fmt.Errorf("get 'user_id' query param: %w", err)
-	}
+	//userID, err := core_http_request.GetIntQueryParam(r, userIDQueryParamKey)
+	//if err != nil {
+	//	return nil, nil, nil, fmt.Errorf("get 'user_id' query param: %w", err)
+	//}
 
 	limit, err := core_http_request.GetIntQueryParam(r, limitQueryParamKey)
 	if err != nil {
-		return nil, nil, nil, fmt.Errorf("get 'limit' query param: %w", err)
+		return nil, nil, fmt.Errorf("get 'limit' query param: %w", err)
 	}
 
 	offset, err := core_http_request.GetIntQueryParam(r, offsetQueryParamKey)
 	if err != nil {
-		return nil, nil, nil, fmt.Errorf("get 'offset' query param: %w", err)
+		return nil, nil, fmt.Errorf("get 'offset' query param: %w", err)
 	}
 
-	return userID, limit, offset, nil
+	return limit, offset, nil
 }

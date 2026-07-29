@@ -4,7 +4,9 @@ import (
 	"fmt"
 	"net/http"
 
+	core_context "github.com/GinciuuKitakaze/golang-todoapp/internal/core/context"
 	"github.com/GinciuuKitakaze/golang-todoapp/internal/core/domain"
+	core_errors "github.com/GinciuuKitakaze/golang-todoapp/internal/core/errors"
 	core_logger "github.com/GinciuuKitakaze/golang-todoapp/internal/core/logger"
 	core_http_request "github.com/GinciuuKitakaze/golang-todoapp/internal/core/transport/http/request"
 	core_http_response "github.com/GinciuuKitakaze/golang-todoapp/internal/core/transport/http/response"
@@ -72,6 +74,11 @@ func (h *TasksHTTPHandler) PatchTask(rw http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	log := core_logger.FromContext(ctx)
 	responseHandler := core_http_response.NewHTTPResponseHandler(log, rw)
+	authorUserID, ok := core_context.UserIDFromContext(ctx)
+	if !ok {
+		responseHandler.ErrorResponse(core_errors.ErrUserIDNotFound, "user ID missing in request context")
+		return
+	}
 
 	taskID, err := core_http_request.GetIntPathValue(r, "id")
 	if err != nil {
@@ -95,7 +102,7 @@ func (h *TasksHTTPHandler) PatchTask(rw http.ResponseWriter, r *http.Request) {
 
 	taskPatch := taskPatchFromRequest(request)
 
-	taskDomain, err := h.taskService.PatchTask(ctx, taskID, taskPatch)
+	taskDomain, err := h.taskService.PatchTask(ctx, taskID, taskPatch, authorUserID)
 	if err != nil {
 		responseHandler.ErrorResponse(
 			err,

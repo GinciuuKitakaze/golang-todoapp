@@ -7,4 +7,5 @@ var (
 	ErrInvalidArgument = errors.New("invalid argument")
 	ErrConflict        = errors.New("conflict")
 	ErrUserIDNotFound  = errors.New("userID not found in context")
+	ErrForbidden       = errors.New("forbidden")
 )

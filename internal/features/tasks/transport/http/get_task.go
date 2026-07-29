@@ -3,6 +3,8 @@ package tasks_transport_http
 import (
 	"net/http"
 
+	core_context "github.com/GinciuuKitakaze/golang-todoapp/internal/core/context"
+	core_errors "github.com/GinciuuKitakaze/golang-todoapp/internal/core/errors"
 	core_logger "github.com/GinciuuKitakaze/golang-todoapp/internal/core/logger"
 	core_http_request "github.com/GinciuuKitakaze/golang-todoapp/internal/core/transport/http/request"
 	core_http_response "github.com/GinciuuKitakaze/golang-todoapp/internal/core/transport/http/response"
@@ -25,6 +27,11 @@ func (h *TasksHTTPHandler) GetTask(rw http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	log := core_logger.FromContext(ctx)
 	responseHandler := core_http_response.NewHTTPResponseHandler(log, rw)
+	authorUserID, ok := core_context.UserIDFromContext(ctx)
+	if !ok {
+		responseHandler.ErrorResponse(core_errors.ErrUserIDNotFound, "user ID missing in request context")
+		return
+	}
 
 	taskID, err := core_http_request.GetIntPathValue(r, "id")
 	if err != nil {
@@ -36,7 +43,7 @@ func (h *TasksHTTPHandler) GetTask(rw http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	taskDomain, err := h.taskService.GetTask(ctx, taskID)
+	taskDomain, err := h.taskService.GetTask(ctx, taskID, authorUserID)
 	if err != nil {
 		responseHandler.ErrorResponse(
 			err,
