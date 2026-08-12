@@ -15,6 +15,8 @@ import (
 type PatchUserRequest struct {
 	FullName    core_http_types.Nullable[string] `json:"full_name"    swaggertype:"string" example:"Максим Максимович"`
 	PhoneNumber core_http_types.Nullable[string] `json:"phone_number" swaggertype:"string" example:"+71112223344"`
+	Password    core_http_types.Nullable[string] `json:"password"     swaggertype:"string" example:"Qwe@rty1uiop"`
+	Email       core_http_types.Nullable[string] `json:"email"        swaggertype:"string" example:"vladislav@google.com"`
 }
 
 func (r *PatchUserRequest) Validate() error {
@@ -39,6 +41,26 @@ func (r *PatchUserRequest) Validate() error {
 			if !strings.HasPrefix(*r.PhoneNumber.Value, "+") {
 				return fmt.Errorf("`PhoneNumber` must startswith '+' symbol")
 			}
+		}
+	}
+
+	if r.Password.Set {
+		if r.Password.Value == nil {
+			return fmt.Errorf("`Password` can`t be NULL")
+		}
+		passwordLen := len([]rune(*r.Password.Value))
+		if passwordLen == 0 {
+			return fmt.Errorf("`Password` cannot be empty")
+		}
+	}
+
+	if r.Email.Set {
+		if r.Email.Value == nil {
+			return fmt.Errorf("`Email` can`t be NULL")
+		}
+		emailLen := len([]rune(*r.Email.Value))
+		if emailLen == 0 {
+			return fmt.Errorf("`Email` cannot be empty")
 		}
 	}
 
@@ -93,7 +115,12 @@ func (h *UsersHTTPHandler) PatchUser(rw http.ResponseWriter, r *http.Request) {
 
 	userPatch := userPatchFromRequest(request)
 
-	userDomain, err := h.userService.PatchUser(ctx, userID, userPatch)
+	var passwordPtr *string
+	if request.Password.Set {
+		passwordPtr = request.Password.Value
+	}
+
+	userDomain, err := h.userService.PatchUser(ctx, userID, userPatch, passwordPtr)
 	if err != nil {
 		responseHanlder.ErrorResponse(
 			err,
@@ -123,5 +150,6 @@ func userPatchFromRequest(request PatchUserRequest) domain.UserPatch {
 	return domain.NewUserPatch(
 		request.FullName.ToDomain(),
 		request.PhoneNumber.ToDomain(),
+		request.Email.ToDomain(),
 	)
 }

@@ -3,16 +3,17 @@ package tasks_transport_http
 import (
 	"net/http"
 
+	core_context "github.com/GinciuuKitakaze/golang-todoapp/internal/core/context"
 	"github.com/GinciuuKitakaze/golang-todoapp/internal/core/domain"
+	core_errors "github.com/GinciuuKitakaze/golang-todoapp/internal/core/errors"
 	core_logger "github.com/GinciuuKitakaze/golang-todoapp/internal/core/logger"
 	core_http_request "github.com/GinciuuKitakaze/golang-todoapp/internal/core/transport/http/request"
 	core_http_response "github.com/GinciuuKitakaze/golang-todoapp/internal/core/transport/http/response"
 )
 
 type CreateTaskRequest struct {
-	Title        string  `json:"title" validate:"required,min=1,max=100"         example:"Домашнее задание"`
-	Description  *string `json:"description" validate:"omitempty,min=1,max=1000" example:"Сделать до четверга домашнее задание по математике"`
-	AuthorUserID int     `json:"author_user_id" validate:"required"              example:"5"`
+	Title       string  `json:"title" validate:"required,min=1,max=100"         example:"Домашнее задание"`
+	Description *string `json:"description" validate:"omitempty,min=1,max=1000" example:"Сделать до четверга домашнее задание по математике"`
 }
 
 type CreateTaskResponse TaskDTOResponse
@@ -33,6 +34,11 @@ func (h *TasksHTTPHandler) CreateTask(rw http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	log := core_logger.FromContext(ctx)
 	responseHandler := core_http_response.NewHTTPResponseHandler(log, rw)
+	authorUserID, ok := core_context.UserIDFromContext(ctx)
+	if !ok {
+		responseHandler.ErrorResponse(core_errors.ErrUserIDNotFound, "user ID missing in request context")
+		return
+	}
 
 	var request CreateTaskRequest
 	if err := core_http_request.DecodeAndValidateRequest(r, &request); err != nil {
@@ -47,7 +53,7 @@ func (h *TasksHTTPHandler) CreateTask(rw http.ResponseWriter, r *http.Request) {
 	taskDomain := domain.NewTaskUninitialized(
 		request.Title,
 		request.Description,
-		request.AuthorUserID,
+		authorUserID,
 	)
 
 	taskDomain, err := h.taskService.CreateTask(ctx, taskDomain)

@@ -16,6 +16,7 @@ type UserService interface {
 	CreateUser(
 		ctx context.Context,
 		user domain.User,
+		password string,
 	) (domain.User, error)
 
 	GetUsers(
@@ -38,6 +39,7 @@ type UserService interface {
 		ctx context.Context,
 		id int,
 		patch domain.UserPatch,
+		password *string,
 	) (domain.User, error)
 }
 
@@ -51,11 +53,11 @@ func NewUsersHTTPHandler(
 
 func (h *UsersHTTPHandler) Routes() []core_http_server.Route {
 	return []core_http_server.Route{
-		{
-			Method:  http.MethodPost,
-			Path:    "/users",
-			Handler: h.CreateUser,
-		},
+		//{
+		//	Method:  http.MethodPost,
+		//	Path:    "/users",
+		//	Handler: h.CreateUser,
+		//},
 		{
 			Method:  http.MethodGet,
 			Path:    "/users",
@@ -67,6 +69,11 @@ func (h *UsersHTTPHandler) Routes() []core_http_server.Route {
 				 	core_http_middleware.Dummy("get users middleware"),
 				 },
 			*/
+		},
+		{
+			Method:  http.MethodGet,
+			Path:    "/users/me",
+			Handler: h.GetCurrentUser,
 		},
 		{
 			Method:  http.MethodGet,

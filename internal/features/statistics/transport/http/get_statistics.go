@@ -5,7 +5,9 @@ import (
 	"net/http"
 	"time"
 
+	core_context "github.com/GinciuuKitakaze/golang-todoapp/internal/core/context"
 	"github.com/GinciuuKitakaze/golang-todoapp/internal/core/domain"
+	core_errors "github.com/GinciuuKitakaze/golang-todoapp/internal/core/errors"
 	core_logger "github.com/GinciuuKitakaze/golang-todoapp/internal/core/logger"
 	core_http_request "github.com/GinciuuKitakaze/golang-todoapp/internal/core/transport/http/request"
 	core_http_response "github.com/GinciuuKitakaze/golang-todoapp/internal/core/transport/http/response"
@@ -34,8 +36,13 @@ func (h *StatisticsHTTPHandler) GetStatistics(rw http.ResponseWriter, r *http.Re
 	ctx := r.Context()
 	log := core_logger.FromContext(ctx)
 	responseHandler := core_http_response.NewHTTPResponseHandler(log, rw)
+	authorUserID, ok := core_context.UserIDFromContext(ctx)
+	if !ok {
+		responseHandler.ErrorResponse(core_errors.ErrUserIDNotFound, "user ID missing in request context")
+		return
+	}
 
-	userID, from, to, err := getUserIDFromToQueryParams(r)
+	from, to, err := getUserIDFromToQueryParams(r)
 	if err != nil {
 		responseHandler.ErrorResponse(
 			err,
@@ -45,7 +52,7 @@ func (h *StatisticsHTTPHandler) GetStatistics(rw http.ResponseWriter, r *http.Re
 		return
 	}
 
-	statistics, err := h.statisticsService.GetStatistics(ctx, userID, from, to)
+	statistics, err := h.statisticsService.GetStatistics(ctx, authorUserID, from, to)
 	if err != nil {
 		responseHandler.ErrorResponse(
 			err,
@@ -76,27 +83,27 @@ func toDTOFromDomain(statistics domain.Statistics) GetStatisticsResponse {
 	}
 }
 
-func getUserIDFromToQueryParams(r *http.Request) (*int, *time.Time, *time.Time, error) {
+func getUserIDFromToQueryParams(r *http.Request) (*time.Time, *time.Time, error) {
 	const (
 		userIDQueryParamKey = "user_id"
 		fromQueryParamKey   = "from"
 		toQueryParamKey     = "to"
 	)
 
-	userID, err := core_http_request.GetIntQueryParam(r, userIDQueryParamKey)
-	if err != nil {
-		return nil, nil, nil, fmt.Errorf("get 'user_id' query param: %w", err)
-	}
+	//	userID, err := core_http_request.GetIntQueryParam(r, userIDQueryParamKey)
+	//	if err != nil {
+	//		return nil, nil, nil, fmt.Errorf("get 'user_id' query param: %w", err)
+	//	}
 
 	from, err := core_http_request.GetDateQueryParam(r, fromQueryParamKey)
 	if err != nil {
-		return nil, nil, nil, fmt.Errorf("get 'from' query param: %w", err)
+		return nil, nil, fmt.Errorf("get 'from' query param: %w", err)
 	}
 
 	to, err := core_http_request.GetDateQueryParam(r, toQueryParamKey)
 	if err != nil {
-		return nil, nil, nil, fmt.Errorf("get 'to' query param: %w", err)
+		return nil, nil, fmt.Errorf("get 'to' query param: %w", err)
 	}
 
-	return userID, from, to, nil
+	return from, to, nil
 }

@@ -20,7 +20,7 @@ type TasksService interface {
 
 	GetTasks(
 		ctx context.Context,
-		userID *int,
+		userID int,
 		limit *int,
 		offset *int,
 	) ([]domain.Task, error)
@@ -28,17 +28,20 @@ type TasksService interface {
 	GetTask(
 		ctx context.Context,
 		id int,
+		userID int,
 	) (domain.Task, error)
 
 	DeleteTask(
 		ctx context.Context,
 		id int,
+		userID int,
 	) error
 
 	PatchTask(
 		ctx context.Context,
 		id int,
 		patch domain.TaskPatch,
+		userID int,
 	) (domain.Task, error)
 }
 

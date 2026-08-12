@@ -18,7 +18,7 @@ type TaskRepository interface {
 
 	GetTasks(
 		ctx context.Context,
-		userID *int,
+		userID int,
 		limit *int,
 		offset *int,
 	) ([]domain.Task, error)
@@ -26,17 +26,20 @@ type TaskRepository interface {
 	GetTask(
 		ctx context.Context,
 		id int,
+		userID int,
 	) (domain.Task, error)
 
 	DeleteTask(
 		ctx context.Context,
 		id int,
+		userID int,
 	) error
 
 	PatchTask(
 		ctx context.Context,
 		id int,
 		task domain.Task,
+		userID int,
 	) (domain.Task, error)
 }
 

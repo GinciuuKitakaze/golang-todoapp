@@ -15,6 +15,98 @@ const docTemplate = `{
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
     "paths": {
+        "/login": {
+            "post": {
+                "description": "Получить новый токен пользователя в системе",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Получить токен пользователя",
+                "parameters": [
+                    {
+                        "description": "LoginRequest тело запроса",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/auth_transport_http.LoginRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Токен пользователя",
+                        "schema": {
+                            "$ref": "#/definitions/auth_transport_http.LoginDTOResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request",
+                        "schema": {
+                            "$ref": "#/definitions/core_http_response.ErroResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/core_http_response.ErroResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/register": {
+            "post": {
+                "description": "Создать нового пользователя в системе",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Создать пользователя",
+                "parameters": [
+                    {
+                        "description": "CreateUserRequest тело запроса",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/auth_transport_http.CreateUserRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Успешно созданный пользователь",
+                        "schema": {
+                            "$ref": "#/definitions/auth_transport_http.UserDTOResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request",
+                        "schema": {
+                            "$ref": "#/definitions/core_http_response.ErroResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/core_http_response.ErroResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/statistics": {
             "get": {
                 "description": "Получение статистики по задачам с опциональной фильтрацией по user_id и/или временному промежутку",
@@ -414,6 +506,44 @@ const docTemplate = `{
                 }
             }
         },
+        "/users/me": {
+            "get": {
+                "description": "Возвращает данные пользователя, чей токен был передан в заголовке Authorization",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "users"
+                ],
+                "summary": "Получить информацию о текущем пользователе",
+                "responses": {
+                    "200": {
+                        "description": "Данные текущего пользователя",
+                        "schema": {
+                            "$ref": "#/definitions/users_transport_http.GetUserResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/core_http_response.ErroResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "User not found",
+                        "schema": {
+                            "$ref": "#/definitions/core_http_response.ErroResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/core_http_response.ErroResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/users/{id}": {
             "get": {
                 "description": "Получение конкретного пользователя по его ID",
@@ -565,6 +695,85 @@ const docTemplate = `{
         }
     },
     "definitions": {
+        "auth_transport_http.CreateUserRequest": {
+            "type": "object",
+            "required": [
+                "email",
+                "full_name",
+                "password"
+            ],
+            "properties": {
+                "email": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 3
+                },
+                "full_name": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 3
+                },
+                "password": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "minLength": 10
+                },
+                "phone_number": {
+                    "type": "string",
+                    "maxLength": 15,
+                    "minLength": 10
+                }
+            }
+        },
+        "auth_transport_http.LoginDTOResponse": {
+            "type": "object",
+            "properties": {
+                "token": {
+                    "type": "string"
+                }
+            }
+        },
+        "auth_transport_http.LoginRequest": {
+            "type": "object",
+            "required": [
+                "email",
+                "password"
+            ],
+            "properties": {
+                "email": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 3,
+                    "example": "vladislav@google.com"
+                },
+                "password": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "minLength": 10,
+                    "example": "Qwe@rty1uiop"
+                }
+            }
+        },
+        "auth_transport_http.UserDTOResponse": {
+            "type": "object",
+            "properties": {
+                "email": {
+                    "type": "string"
+                },
+                "fullName": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "phoneNumber": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "integer"
+                }
+            }
+        },
         "core_http_response.ErroResponse": {
             "type": "object",
             "properties": {
@@ -787,14 +996,28 @@ const docTemplate = `{
         "users_transport_http.CreateUserRequest": {
             "type": "object",
             "required": [
-                "full_name"
+                "email",
+                "full_name",
+                "password"
             ],
             "properties": {
+                "email": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 3,
+                    "example": "vladislav@google.com"
+                },
                 "full_name": {
                     "type": "string",
                     "maxLength": 100,
                     "minLength": 3,
                     "example": "Ivan Ivanov"
+                },
+                "password": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "minLength": 10,
+                    "example": "Qwe@rty1uiop"
                 },
                 "phone_number": {
                     "type": "string",
@@ -807,6 +1030,10 @@ const docTemplate = `{
         "users_transport_http.CreateUserResponse": {
             "type": "object",
             "properties": {
+                "email": {
+                    "type": "string",
+                    "example": "vladislav@google.com"
+                },
                 "full_name": {
                     "type": "string",
                     "example": "Ivan Ivanov"
@@ -828,6 +1055,10 @@ const docTemplate = `{
         "users_transport_http.GetUserResponse": {
             "type": "object",
             "properties": {
+                "email": {
+                    "type": "string",
+                    "example": "vladislav@google.com"
+                },
                 "full_name": {
                     "type": "string",
                     "example": "Ivan Ivanov"
@@ -849,9 +1080,17 @@ const docTemplate = `{
         "users_transport_http.PatchUserRequest": {
             "type": "object",
             "properties": {
+                "email": {
+                    "type": "string",
+                    "example": "vladislav@google.com"
+                },
                 "full_name": {
                     "type": "string",
                     "example": "Максим Максимович"
+                },
+                "password": {
+                    "type": "string",
+                    "example": "Qwe@rty1uiop"
                 },
                 "phone_number": {
                     "type": "string",
@@ -862,6 +1101,10 @@ const docTemplate = `{
         "users_transport_http.PatchUserResponse": {
             "type": "object",
             "properties": {
+                "email": {
+                    "type": "string",
+                    "example": "vladislav@google.com"
+                },
                 "full_name": {
                     "type": "string",
                     "example": "Ivan Ivanov"
@@ -883,6 +1126,10 @@ const docTemplate = `{
         "users_transport_http.UserDTOResponse": {
             "type": "object",
             "properties": {
+                "email": {
+                    "type": "string",
+                    "example": "vladislav@google.com"
+                },
                 "full_name": {
                     "type": "string",
                     "example": "Ivan Ivanov"

@@ -9,7 +9,7 @@ import (
 
 func (r *TasksRepository) GetTasks(
 	ctx context.Context,
-	userID *int,
+	userID int,
 	limit *int,
 	offset *int,
 ) ([]domain.Task, error) {
@@ -25,13 +25,8 @@ func (r *TasksRepository) GetTasks(
 	OFFSET $2;
 	`
 	args := []any{limit, offset}
-
-	if userID != nil {
-		query = fmt.Sprintf(query, "WHERE author_user_id=$3")
-		args = append(args, userID)
-	} else {
-		query = fmt.Sprintf(query, "")
-	}
+	query = fmt.Sprintf(query, "WHERE author_user_id=$3")
+	args = append(args, userID)
 
 	rows, err := r.pool.Query(
 		ctx,

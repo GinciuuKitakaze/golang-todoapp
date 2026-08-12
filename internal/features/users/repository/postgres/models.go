@@ -3,10 +3,12 @@ package users_postgres_repository
 import "github.com/GinciuuKitakaze/golang-todoapp/internal/core/domain"
 
 type UserModel struct {
-	ID          int
-	Version     int
-	FullName    string
-	PhoneNumber *string
+	ID            int
+	Version       int
+	FullName      string
+	PhoneNumber   *string
+	Password_hash string
+	Email         string
 }
 
 func userDomainsFromModels(users []UserModel) []domain.User {
@@ -18,6 +20,8 @@ func userDomainsFromModels(users []UserModel) []domain.User {
 			user.Version,
 			user.FullName,
 			user.PhoneNumber,
+			user.Password_hash,
+			user.Email,
 		)
 	}
 

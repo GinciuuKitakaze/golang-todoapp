@@ -14,6 +14,7 @@ func (r *TasksRepository) PatchTask(
 	ctx context.Context,
 	id int,
 	task domain.Task,
+	userID int,
 ) (domain.Task, error) {
 	ctx, cancel := context.WithTimeout(ctx, r.pool.OpTimeout())
 	defer cancel()
@@ -27,7 +28,7 @@ func (r *TasksRepository) PatchTask(
 		completed_at=$4,
 		version=version + 1
 
-	WHERE id=$5 AND version=$6
+	WHERE id=$5 AND version=$6 AND author_user_id=$7
 
 	RETURNING
 		id,
@@ -49,6 +50,7 @@ func (r *TasksRepository) PatchTask(
 		task.CompletedAt,
 		id,
 		task.Version,
+		userID,
 	)
 
 	var taskModel TaskModel
